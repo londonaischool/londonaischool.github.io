@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="London AI School — Resources: Hacker News stories on learning AI and on AI in education.">
+  <title>Resources · London AI School</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* Resources page only. Uses the colour and type tokens from styles.css. */
+    .res-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-top:1.75rem;}
+    .res-tab{
+      font:inherit; font-size:14px; cursor:pointer;
+      padding:9px 14px; border-radius:12px;
+      border:1px solid var(--subtle); background:var(--card); color:var(--primary);
+    }
+    .res-tab[aria-selected="true"]{background:var(--primary); border-color:var(--primary); color:#fff; font-weight:650;}
+    .res-tab .n{font-family:var(--mono); font-size:12px; opacity:.8; margin-left:6px;}
+    .res-blurb{margin-top:.9rem; font-size:15px;}
+    .res-controls{display:flex; gap:10px; flex-wrap:wrap; margin-top:1rem;}
+    .res-controls input, .res-controls select{
+      font:inherit; font-size:14px; color:var(--text);
+      padding:9px 12px; border-radius:12px;
+      border:1px solid var(--subtle); background:var(--card);
+    }
+    .res-controls input{flex:1 1 220px; min-width:0;}
+    .res-tab:focus-visible, .res-controls :focus-visible, .res-more:focus-visible{
+      outline:2px solid var(--primary); outline-offset:2px;
+    }
+    .res-count{margin-top:.9rem; font-family:var(--mono); font-size:12.5px; color:var(--muted);}
+    .res-list{margin:.25rem 0 0;}
+    .res-list li{padding:12px 0;}
+    .res-list a.t{color:var(--primary); text-decoration:none; font-size:16px; line-height:1.35; overflow-wrap:anywhere;}
+    .res-list a.t:hover, .res-list .m a:hover{text-decoration:underline; text-underline-offset:3px;}
+    .res-list .m{margin-top:3px; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums;}
+    .res-list .m a{color:var(--muted);}
+    .res-more{margin-top:1rem;}
+    .res-empty{padding:1.5rem 0; color:var(--muted); font-size:15px;}
+    .res-note{margin-top:2rem; font-size:13px;}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- Header (same as main site) -->
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>London AI School</h1>
+          <div class="small">Build · Research · Explore — with personalised AI mentor agents</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/posts">Posts</a>
+        <a href="/resources.html" aria-current="page">Resources</a>
+        <a href="/about.html">About</a>
+      </nav>
+    </header>
+
+    <main style="max-width: 860px; margin: 0 auto; padding: 2.5rem 0;">
+      <section>
+        <p class="small" style="letter-spacing:.02em; opacity:.8;">Resources</p>
+        <h1 style="margin-top:.35rem;">AI and education on Hacker News</h1>
+        <p style="margin-top:.75rem;">
+          Every Hacker News story we could find on learning AI and on AI in education,
+          from 2008 to today. Each entry links to the original source and to its discussion.
+        </p>
+      </section>
+
+      <section>
+        <div class="res-tabs" role="tablist" aria-label="Collection">
+          <button class="res-tab" role="tab" id="tab-learn" data-tab="learn" aria-controls="res-panel" aria-selected="true">Learning AI<span class="n" id="n-learn"></span></button>
+          <button class="res-tab" role="tab" id="tab-edu" data-tab="edu" aria-controls="res-panel" aria-selected="false" tabindex="-1">AI in education<span class="n" id="n-edu"></span></button>
+        </div>
+
+        <div id="res-panel" role="tabpanel" aria-labelledby="tab-learn">
+          <p class="res-blurb" id="res-blurb"></p>
+
+          <div class="res-controls">
+            <input id="res-q" type="search" placeholder="Search titles and sites" aria-label="Search titles and sites" autocomplete="off">
+            <select id="res-year" aria-label="Year"><option value="">All years</option></select>
+            <select id="res-sort" aria-label="Sort by">
+              <option value="points">Most points</option>
+              <option value="date">Newest</option>
+              <option value="comments">Most discussed</option>
+            </select>
+          </div>
+
+          <div class="res-count" id="res-count" aria-live="polite">Loading…</div>
+          <ul class="res-list" id="res-list"></ul>
+          <button class="btn res-more" id="res-more" type="button" hidden>Show more</button>
+        </div>
+
+        <p class="small res-note" id="res-note"></p>
+      </section>
+    </main>
+
+    <footer>
+      <div>
+        <div style="font-weight:650;color:var(--text);">London AI School</div>
+        <div class="small">Independent · Project-driven, globally oriented</div>
+      </div>
+      <div class="links">
+        <a href="mailto:hi@londonai.school">Email</a>
+        <a href="https://x.com/LondonAISchool" target="_blank" rel="noreferrer">X</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    var PAGE = 50;
+    var BLURB = {
+      learn: 'Courses, lectures, textbooks and learning paths for AI, machine learning and LLMs.',
+      edu: 'How AI is changing schools and universities: classrooms, tutors, assessment, cheating and policy.'
+    };
+    var state = { tab: location.hash === '#education' ? 'edu' : 'learn', q: '', year: '', sort: 'points', shown: PAGE };
+    var items = [];
+    var $ = function (id) { return document.getElementById(id); };
+    var fmt = new Intl.NumberFormat('en-GB');
+
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+
+    function row(it) {
+      var hn = 'https://news.ycombinator.com/item?id=' + encodeURIComponent(it.id);
+      var li = el('li');
+      var a = el('a', 't', it.title);
+      a.href = /^https?:\/\//.test(it.url) ? it.url : hn;
+      a.rel = 'noopener noreferrer';
+      li.appendChild(a);
+      var m = el('div', 'm');
+      m.appendChild(document.createTextNode((it.domain || 'news.ycombinator.com') + ' · ' + it.date + ' · ' +
+        fmt.format(it.points) + (it.points === 1 ? ' point' : ' points') + ' · '));
+      var d = el('a', null, fmt.format(it.comments) + (it.comments === 1 ? ' comment' : ' comments'));
+      d.href = hn; d.rel = 'noopener noreferrer';
+      m.appendChild(d);
+      li.appendChild(m);
+      return li;
+    }
+
+    function matches() {
+      var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      var out = items.filter(function (it) {
+        if (it.tab !== state.tab) return false;
+        if (state.year && it.date.slice(0, 4) !== state.year) return false;
+        return words.every(function (w) { return it.hay.indexOf(w) !== -1; });
+      });
+      var key = state.sort;
+      out.sort(function (a, b) {
+        if (key === 'date') return a.date < b.date ? 1 : a.date > b.date ? -1 : b.points - a.points;
+        return b[key] - a[key] || (a.date < b.date ? 1 : -1);
+      });
+      return out;
+    }
+
+    function render() {
+      var found = matches();
+      var list = $('res-list');
+      list.textContent = '';
+      found.slice(0, state.shown).forEach(function (it) { list.appendChild(row(it)); });
+      if (!found.length) list.appendChild(el('li', 'res-empty', 'No stories match. Try a different search or year.'));
+      $('res-count').textContent = found.length
+        ? 'Showing ' + fmt.format(Math.min(state.shown, found.length)) + ' of ' + fmt.format(found.length) + ' stories'
+        : '0 stories';
+      $('res-more').hidden = found.length <= state.shown;
+      $('res-blurb').textContent = BLURB[state.tab];
+      ['learn', 'edu'].forEach(function (t) {
+        var on = t === state.tab, b = $('tab-' + t);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+      });
+      $('res-panel').setAttribute('aria-labelledby', 'tab-' + state.tab);
+    }
+
+    function setTab(tab, focus) {
+      state.tab = tab; state.shown = PAGE;
+      try { history.replaceState(null, '', tab === 'edu' ? '#education' : '#learning'); } catch (e) {}
+      render();
+      if (focus) $('tab-' + tab).focus();
+    }
+
+    ['learn', 'edu'].forEach(function (t) {
+      $('tab-' + t).addEventListener('click', function () { setTab(t); });
+      $('tab-' + t).addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); setTab(t === 'learn' ? 'edu' : 'learn', true); }
+      });
+    });
+    $('res-q').addEventListener('input', function (e) { state.q = e.target.value; state.shown = PAGE; render(); });
+    $('res-year').addEventListener('change', function (e) { state.year = e.target.value; state.shown = PAGE; render(); });
+    $('res-sort').addEventListener('change', function (e) { state.sort = e.target.value; state.shown = PAGE; render(); });
+    $('res-more').addEventListener('click', function () { state.shown += PAGE; render(); });
+
+    fetch('resources-data.json').then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (data) {
+      items = data.items.map(function (r) {
+        return { id: r[0], title: r[1], url: r[2], domain: r[3], date: r[4], points: r[5], comments: r[6], tab: r[7],
+                 hay: (r[1] + ' ' + r[3]).toLowerCase() };
+      });
+      var years = {};
+      items.forEach(function (it) { years[it.date.slice(0, 4)] = 1; });
+      Object.keys(years).sort().reverse().forEach(function (y) {
+        var o = el('option', null, y); o.value = y; $('res-year').appendChild(o);
+      });
+      ['learn', 'edu'].forEach(function (t) {
+        $('n-' + t).textContent = fmt.format(items.filter(function (it) { return it.tab === t; }).length);
+      });
+      $('res-note').textContent = 'Collected from the Hacker News Search API and reviewed for relevance. ' +
+        'Points and comment counts are a snapshot from ' + data.updated + '. Inclusion is not an endorsement.';
+      render();
+    }).catch(function () {
+      $('res-count').textContent = 'The collection could not be loaded. Please try again later.';
+    });
+  })();
+  </script>
+</body>
+</html>
