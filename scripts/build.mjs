@@ -5,7 +5,8 @@ await rm(out,{recursive:true,force:true}); await mkdir(out,{recursive:true});
 await cp(new URL('../assets/',import.meta.url),new URL('assets/',out),{recursive:true});
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const repo = new URL('../', import.meta.url);
-const postPath = 'posts/2026-01-18-Benchmarking-AI-Tutors';
+const postSlug = '2026-01-18-Benchmarking-AI-Tutors';
+const articlePath = `articles/${postSlug}`;
 const postTitle = 'Benchmarking AI Tutors: From Answer Correctness to Pedagogical Guidance';
 const postSummary = 'How to evaluate AI tutors on their ability to guide learners.';
 const postBody = await readFile(new URL('content/benchmarking-ai-tutors.html', repo), 'utf8');
@@ -18,7 +19,7 @@ let root='';
 const url = p => root + p.replace(/^\//,'');
 const link = (p,t,c='text-link',attrs='') => `<a class="${c}" href="${url(p)}" ${attrs}>${t}</a>`;
 const buttons = () => `<div class="buttons">${pathways.map(p=>link(`students/${p.slug}/`,`For ${p.age.replace(' ·','')}`,'btn light',`data-event="hero_${p.slug}_click"`)).join('')}</div>`;
-function header(){return `<a class="skip" href="#main">Skip to content</a><header class="header"><div class="wrap nav">${link('','<span class="brand-icon" aria-hidden="true">L</span><span>London<br>AI School</span>','brand','aria-label="London AI School home"')}<nav class="nav-links" id="navigation" aria-label="Main navigation"><details><summary>Students</summary><div class="dropdown">${pathways.map(p=>link(`students/${p.slug}/`,p.age,'')).join('')}${link('challenges/','Challenges','')}</div></details><details><summary>Teachers</summary><div class="dropdown">${link('teachers/','AI-first, human-guided','')}${link('research/ai-mentors/','AI Mentor','')}${link('research/human-oversight/','Human Oversight','')}${link('about/#learning','Learning Model','')}</div></details><details><summary>Resources</summary><div class="dropdown">${link('resources/','Signals','')}${link(coursesPath+'/', 'Hacker Courses', '')}${link('research/','Research Notes & Areas','')}${link('resources/language-models/','Language Models','')}${link('resources/lean/','Logic & Proof','')}</div></details><details><summary>About</summary><div class="dropdown">${link('about/','Mission & School','')}${link('about/#learning','Learning Model','')}${link('research/human-oversight/','AI-first, Human-guided','')}${link('contact/','Contact','')}</div></details>${link('register/','Register interest','mobile-only')}</nav><div class="nav-actions">${link('challenges/','Try a Challenge','')}${link('register/','Register interest','btn','data-event="register_interest_open"')}</div><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation">☰</button></div></header>`}
+function header(){return `<a class="skip" href="#main">Skip to content</a><header class="header"><div class="wrap nav">${link('','<span class="brand-icon" aria-hidden="true">L</span><span>London<br>AI School</span>','brand','aria-label="London AI School home"')}<nav class="nav-links" id="navigation" aria-label="Main navigation"><details><summary>Students</summary><div class="dropdown">${pathways.map(p=>link(`students/${p.slug}/`,p.age,'')).join('')}${link('challenges/','Challenges','')}</div></details><details><summary>Teachers</summary><div class="dropdown">${link('teachers/','AI-first, human-guided','')}${link('research/ai-mentors/','AI Mentor','')}${link('research/human-oversight/','Human Oversight','')}${link('about/#learning','Learning Model','')}</div></details><details><summary>Resources</summary><div class="dropdown">${link('articles/','Articles','')}${link(coursesPath+'/', 'Hacker Courses', '')}</div></details><details><summary>About</summary><div class="dropdown">${link('about/','Mission & School','')}${link('about/#learning','Learning Model','')}${link('research/human-oversight/','AI-first, Human-guided','')}${link('contact/','Contact','')}</div></details>${link('register/','Register interest','mobile-only')}</nav><div class="nav-actions">${link('challenges/','Try a Challenge','')}${link('register/','Register interest','btn','data-event="register_interest_open"')}</div><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation">☰</button></div></header>`}
 function coursesHeader() {
   const logo = '<span class="brand-icon" aria-hidden="true">L</span>';
   return `<a class="skip" href="#main">Skip to content</a>
@@ -71,16 +72,14 @@ for(const c of challenges) await page(c.slug==='prove-it'?'prove-it':`challenges
 await page('projects','What people build',()=>`${pageHero('Project briefs','What people build','Illustrative projects to make the learning concrete. These are example briefs, not published learner case studies.')}<section class="section"><div class="wrap"><h2 class="sr-only">Example project briefs</h2>${projectCards()}</div></section>${cta()}`);
 for(const p of projects) await page(`projects/${p.slug}`,p.title,()=>`${pageHero('Illustrative project brief',p.title,p.description)}<section class="section"><div class="wrap reading">${projectArt(p)}<div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><h2>Build. Test. Explain.</h2><p>Investigate how the system works, compare approaches and document where it fails. The goal is a working experiment and a clear account of what you learned.</p><div class="notice">This is an example project direction. A real learner case study will be published here when available.</div></div></section>${cta()}`);
 for(const [path,[label,title,copy,body]] of Object.entries(articles)) await page(path,title,()=>`${pageHero(label,title,copy)}<section class="section"><div class="wrap reading">${body}${link('register/','Register interest')}</div></section>${path==='about'?learning():''}${cta()}`);
-await page('research','Research Notes & Areas',()=>`${pageHero('Our own questions','Research Notes & Areas','Read London AI School’s published research notes and explore the questions we are investigating.')}<section class="section"><div class="wrap"><h2>Published research</h2><p>${postSummary}</p>${link(postPath+'/',postTitle)}</div></section><section class="section"><div class="wrap"><h2>Research areas</h2><div class="grid3">${['ai-mentors','human-oversight','learning-with-ai'].map(s=>`<article class="path-card">${eyebrow('Research area')}<h3>${articles[`research/${s}`][1]}</h3><p>${articles[`research/${s}`][2]}</p>${link(`research/${s}/`,'Explore the question')}</article>`).join('')}</div></div></section>`);
-await page('resources', 'Signals', () => `
-  ${pageHero('Curated external intelligence', 'What we’re watching', 'External developments in AI, education, reasoning and learning.')}
+await page('research','Research Notes & Areas',()=>`${pageHero('Our own questions','Research Notes & Areas','Read London AI School’s published research notes and explore the questions we are investigating.')}<section class="section"><div class="wrap"><h2>Published research</h2><p>${postSummary}</p>${link(articlePath+'/',postTitle)}</div></section><section class="section"><div class="wrap"><h2>Research areas</h2><div class="grid3">${['ai-mentors','human-oversight','learning-with-ai'].map(s=>`<article class="path-card">${eyebrow('Research area')}<h3>${articles[`research/${s}`][1]}</h3><p>${articles[`research/${s}`][2]}</p>${link(`research/${s}/`,'Explore the question')}</article>`).join('')}</div></div></section>`);
+await page('resources', 'Resources', () => `
+  ${pageHero('London AI School', 'Resources', 'Read our articles and discover learning materials shared on Hacker News.')}
   <section class="section"><div class="wrap reading">
-    <h2>AI Education Signals from Hacker News</h2><p>Discussions on how AI is used in schools and universities.</p>
-    ${link(educationPath+'/', 'Browse AI education signals')}
+    <h2>Articles</h2><p>Writing on AI, learning and research from London AI School.</p>
+    ${link('articles/', 'Browse articles')}
     <h2>Hacker Courses</h2><p>Courses, lectures, textbooks and learning paths shared on Hacker News.</p>
     ${link(coursesPath+'/', 'Browse Hacker Courses')}
-    <h2>Research Notes</h2><p>Research Notes document London AI School’s own thinking, experiments and findings.</p>
-    ${link('research/', 'Read our research notes')}
   </div></section>`);
 
 const collections = [
@@ -99,8 +98,13 @@ for (const {path, key, title, description, relatedPath, relatedLabel} of collect
     <section class="section${key === 'learn' ? ' courses-results' : ''}"><div class="wrap reading" data-collection="${key}">${collection}</div></section>
     <script src="${url('assets/signals.js')}"></script>`, description);
 }
-await page('posts', 'Research posts', () => `${pageHero('Research notes', 'Research posts', 'Notes on AI agents, evaluation and project-based research.')}<section class="section"><div class="wrap"><h2>${postTitle}</h2><p>${postSummary}</p>${link(postPath+'/', 'Read the research note')}</div></section>`);
-await page(postPath, postTitle, () => `${pageHero('Research note · Evaluation', postTitle, postSummary)}<section class="section"><article class="wrap reading">${postBody}</article></section>`, postSummary);
+await page('articles', 'Articles', () => `
+  ${pageHero('Resources', 'Articles', 'Writing on AI, learning and research from London AI School.')}
+  <section class="section"><div class="wrap reading">
+    <h2>${postTitle}</h2><p>${postSummary}</p>${link(articlePath+'/', 'Read the article')}
+    <h2>Related reading</h2>${link(educationPath+'/', 'AI Education Signals from Hacker News')}
+  </div></section>`);
+await page(articlePath, postTitle, () => `${pageHero('Research note · Evaluation', postTitle, postSummary)}<section class="section"><article class="wrap reading">${postBody}</article></section>`, postSummary);
 await page('register', 'Register interest', register);
 await page('contact', 'Contact', () => `${pageHero('Get in touch', 'Let’s start a conversation.', 'Interested in a pathway, mentoring or the school’s research direction?')}<section class="section"><div class="wrap reading"><h2>Contact London AI School</h2><div class="buttons"><a class="btn" data-event="contact_click" href="${email}">Email hi@londonai.school</a>${link('register/', 'Register interest', 'btn light')}</div></div></section>`);
 await page('404','Page not found',()=>pageHero('404','A different starting point.','That page could not be found. Return to the school to choose a pathway.',link('','Back to the school','btn')));
@@ -115,8 +119,12 @@ for (const filename of ['CNAME', 'resources-data.json', 'favicon.svg', 'apple-to
 }
 for (const [oldPath, target, title] of [
   ['about.html', './about/', 'About London AI School'],
-  ['resources.html', './resources/ai-education-hacker-news/', 'AI Education Signals from Hacker News']
+  ['resources.html', './resources/ai-education-hacker-news/', 'AI Education Signals from Hacker News'],
+  ['posts/index.html', '../articles/', 'Articles'],
+  [`posts/${postSlug}/index.html`, `../../${articlePath}/`, postTitle]
 ]) {
-  await writeFile(new URL(oldPath, out), `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="description" content="${title}"><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0;url=${target}"><title>${title}</title></head><body><h1>${title}</h1><p><a href="${target}">Continue to the new page</a></p><script>location.replace(${JSON.stringify(target)} + location.search + location.hash);</script></body></html>`);
+  const redirectPath = new URL(oldPath, out);
+  await mkdir(new URL('.', redirectPath), { recursive: true });
+  await writeFile(redirectPath, `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="description" content="${title}"><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0;url=${target}"><title>${title}</title></head><body><h1>${title}</h1><p><a href="${target}">Continue to the new page</a></p><script>location.replace(${JSON.stringify(target)} + location.search + location.hash);</script></body></html>`);
 }
 console.log('Built the static website in dist/');
