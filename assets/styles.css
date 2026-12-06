@@ -9,3 +9,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .article-list li:first-child { padding-top: 0; }
 .article-list .text-link { display: inline-block; font-size: 18px; line-height: 1.4; padding: 8px 0; }
 .article-list p { margin: 8px 0 0; }
+
+.student-page .page-hero h1 {
+  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+}
