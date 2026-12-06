@@ -21,7 +21,13 @@
     .res-note{margin-top:2rem; font-size:13px;}
 .res-controls select{width:auto;padding-right:36px;}
 
-main:has(.courses-results) .page-hero { padding-bottom: 24px; }
-main:has(.courses-results) .page-hero p { margin-bottom: 0; }
-.courses-results { padding-top: 24px; }
+.courses-header { border-bottom: 1px solid var(--line); }
+.courses-header .wrap { display: flex; align-items: center; min-height: 56px; }
+.courses-header .brand { min-height: 44px; gap: 10px; white-space: nowrap; }
+.courses-header .brand-icon { width: 28px; height: 28px; font-size: 19px; }
+.courses-intro { padding-top: 32px; padding-bottom: 16px; }
+.courses-intro h1 { font-size: clamp(36px, 5vw, 52px); margin-bottom: 10px; }
+.courses-intro p { max-width: 42rem; color: var(--muted); margin: 0; }
+.courses-results { border-top: 0; padding-top: 8px; }
+.courses-results .reading { max-width: 1280px; }
 .courses-results .res-controls { margin-top: 0; }
