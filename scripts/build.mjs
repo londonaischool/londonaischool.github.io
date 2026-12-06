@@ -101,8 +101,10 @@ for (const {path, key, title, description, relatedPath, relatedLabel} of collect
 await page('articles', 'Articles', () => `
   ${pageHero('Resources', 'Articles', 'Writing on AI, learning and research from London AI School.')}
   <section class="section"><div class="wrap reading">
-    <h2>${postTitle}</h2><p>${postSummary}</p>${link(articlePath+'/', 'Read the article')}
-    <h2>Related reading</h2>${link(educationPath+'/', 'AI Education Signals from Hacker News')}
+    <ul class="article-list" role="list">
+      <li>${link(articlePath+'/', postTitle)}<p>${postSummary}</p></li>
+      <li>${link(educationPath+'/', 'AI Education from Hacker News')}<p>A searchable archive of discussions about AI in schools and universities.</p></li>
+    </ul>
   </div></section>`);
 await page(articlePath, postTitle, () => `${pageHero('Research note · Evaluation', postTitle, postSummary)}<section class="section"><article class="wrap reading">${postBody}</article></section>`, postSummary);
 await page('register', 'Register interest', register);
