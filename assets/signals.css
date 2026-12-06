@@ -1,0 +1,32 @@
+/* Resources page only. Uses the colour and type tokens from styles.css. */
+    .res-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-top:1.75rem;}
+    .res-tab{
+      font:inherit; font-size:14px; cursor:pointer;
+      padding:9px 14px; border-radius:12px;
+      border:1px solid var(--line); background:white; color:var(--blue);
+    }
+    .res-tab[aria-selected="true"]{background:var(--blue); border-color:var(--blue); color:#fff; font-weight:650;}
+    .res-tab .n{font-family:var(--mono); font-size:12px; opacity:.8; margin-left:6px;}
+    .res-blurb{margin-top:.9rem; font-size:15px;}
+    .res-controls{display:flex; gap:10px; flex-wrap:wrap; margin-top:1rem;}
+    .res-controls input, .res-controls select{
+      font:inherit; font-size:14px; color:var(--ink);
+      padding:9px 12px; border-radius:12px;
+      border:1px solid var(--line); background:white;
+    }
+    .res-controls input{flex:1 1 220px; min-width:0;}
+    .res-tab:focus-visible, .res-controls :focus-visible, .res-more:focus-visible{
+      outline:2px solid var(--blue); outline-offset:2px;
+    }
+    .res-count{margin-top:.9rem; font-family:var(--mono); font-size:12.5px; color:var(--muted);}
+    .res-list{margin:.25rem 0 0;}
+    .res-list li{padding:12px 0;}
+    .res-list a.t{color:var(--blue); text-decoration:none; font-size:16px; line-height:1.35; overflow-wrap:anywhere;}
+    .res-list a.t:hover, .res-list .m a:hover{text-decoration:underline; text-underline-offset:3px;}
+    .res-list .m{margin-top:3px; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums;}
+    .res-list .m a{color:var(--muted);}
+    .res-more{margin-top:1rem;}
+    .res-empty{padding:1.5rem 0; color:var(--muted); font-size:15px;}
+    .res-note{margin-top:2rem; font-size:13px;}
+.res-controls select{width:auto;}
+.res-tab{min-height:44px;}

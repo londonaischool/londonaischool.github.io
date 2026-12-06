@@ -1,0 +1,24 @@
+<div class="res-tabs" role="tablist" aria-label="Collection">
+          <button class="res-tab" role="tab" id="tab-learn" data-tab="learn" aria-controls="res-panel" aria-selected="true">Learning AI<span class="n" id="n-learn"></span></button>
+          <button class="res-tab" role="tab" id="tab-edu" data-tab="edu" aria-controls="res-panel" aria-selected="false" tabindex="-1">AI in education<span class="n" id="n-edu"></span></button>
+        </div>
+
+        <div id="res-panel" role="tabpanel" aria-labelledby="tab-learn">
+          <p class="res-blurb" id="res-blurb"></p>
+
+          <div class="res-controls">
+            <input id="res-q" type="search" placeholder="Search titles and sites" aria-label="Search titles and sites" autocomplete="off">
+            <select id="res-year" aria-label="Year"><option value="">All years</option></select>
+            <select id="res-sort" aria-label="Sort by">
+              <option value="points">Most points</option>
+              <option value="date">Newest</option>
+              <option value="comments">Most discussed</option>
+            </select>
+          </div>
+
+          <div class="res-count" id="res-count" aria-live="polite">Loading…</div>
+          <ul class="res-list" id="res-list"></ul>
+          <button class="btn res-more" id="res-more" type="button" hidden>Show more</button>
+        </div>
+
+        <p class="small res-note" id="res-note"></p>
