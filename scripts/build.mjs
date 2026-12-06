@@ -82,14 +82,13 @@ const collections = [
     description: 'Hacker News discussions about AI in schools and universities, including tutoring, assessment and policy.',
     relatedPath: coursesPath, relatedLabel: 'Browse Hacker Courses' },
   { path: coursesPath, key: 'learn', title: 'Hacker Courses',
-    description: 'Courses, lectures, textbooks and learning paths for AI, machine learning and LLMs, shared on Hacker News.',
-    relatedPath: educationPath, relatedLabel: 'Browse AI education signals' },
+    description: 'Courses, lectures, textbooks and learning paths for AI, machine learning and LLMs, shared on Hacker News.' },
 ];
 
 for (const {path, key, title, description, relatedPath, relatedLabel} of collections) {
   await page(path, title, () => `${key === 'edu' ? `<script>if (location.hash === '#learning') location.replace(${JSON.stringify(url(coursesPath+'/'))} + location.search);</script>` : ''}
-    ${pageHero('Hacker News archive', title, description, link(relatedPath+'/', relatedLabel))}
-    <section class="section"><div class="wrap reading" data-collection="${key}">${collection}</div></section>
+    ${pageHero('Hacker News archive', title, description, relatedPath ? link(relatedPath+'/', relatedLabel) : '')}
+    <section class="section${key === 'learn' ? ' courses-results' : ''}"><div class="wrap reading" data-collection="${key}">${collection}</div></section>
     <script src="${url('assets/signals.js')}"></script>`, description);
 }
 await page('posts', 'Research posts', () => `${pageHero('Research notes', 'Research posts', 'Notes on AI agents, evaluation and project-based research.')}<section class="section"><div class="wrap"><h2>${postTitle}</h2><p>${postSummary}</p>${link(postPath+'/', 'Read the research note')}</div></section>`);

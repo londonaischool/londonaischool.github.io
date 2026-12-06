@@ -20,3 +20,8 @@
     .res-empty{padding:1.5rem 0; color:var(--muted); font-size:15px;}
     .res-note{margin-top:2rem; font-size:13px;}
 .res-controls select{width:auto;padding-right:36px;}
+
+main:has(.courses-results) .page-hero { padding-bottom: 24px; }
+main:has(.courses-results) .page-hero p { margin-bottom: 0; }
+.courses-results { padding-top: 24px; }
+.courses-results .res-controls { margin-top: 0; }
